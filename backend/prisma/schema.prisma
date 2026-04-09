@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id       String @id @default(uuid())
+  email    String @unique
+  password String
+  role     Role   @default(TEACHER)
+  name     String
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+}
+
+model Student {
+  id         String       @id @default(uuid())
+  rfidCardId String       @unique
+  name       String
+  class      String
+  rollNumber String       @unique
+  attendance Attendance[]
+}
+
+model Attendance {
+  id        String   @id @default(uuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id])
+  timestamp DateTime @default(now())
+  status    Status   @default(PRESENT)
+}
+
+enum Status {
+  PRESENT
+  LATE
+  ABSENT
+}
